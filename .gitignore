@@ -1,0 +1,6 @@
+.DS_Store
+.claude/
+PROJECT.md
+BRAND.md
+Discovery/**/*.otf
+Discovery/**/*.ttf
