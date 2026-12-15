@@ -8,6 +8,7 @@
 @font-face { font-family: 'Cooperative'; src: url('../fonts/Cooperative-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
 
 :root {
+  --gutter: clamp(18px, calc(60 * var(--u)), 130px);
   /* צבעי המותג החדשים. ראו BRAND.md */
   --orange: #d26911;          /* כתום המותג: כפתור ראשי, סימוני שביל */
   --charcoal: #202020;        /* הדר וטקסט כהה */
@@ -174,19 +175,19 @@ label.cb { display: inline-flex !important; align-items: center; gap: 0.375rem; 
 
 /* ---------- כתבן ---------- */
 .editor { display: flex; flex-direction: column; height: 100%; }
-.editor-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.editor-name { font-size: 1rem; }
+.editor-bar { padding-inline: var(--gutter, 1.25rem) !important; display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.editor-name { font-size: 1.3rem; }
 .save-state { font-size: 0.8125rem; color: var(--muted); }
 .day-jumps { display: flex; gap: 0.375rem; flex-wrap: wrap; }
-.day-jumps .chip { font-size: 0.8125rem; padding: 3px 0.625rem; }
+.day-jumps .chip { font-size: 1rem; padding: 3px 0.625rem; }
 .toggle { font-size: 0.875rem; display: flex; align-items: center; gap: 0.375rem; cursor: pointer; }
 .editor-body { flex: 1; display: grid; grid-template-columns: 1fr 23.75rem; min-height: 0; }
 .editor-body.lib-hidden { grid-template-columns: 1fr 0; }
 .editor-body.lib-hidden .lib-panel { display: none; }
-.doc-scroll { overflow: auto; padding: 1.75rem 2rem 5rem; }
+.doc-scroll { overflow: auto; padding: 1.75rem var(--gutter, 2rem) 5rem; }
 
 /* המסמך */
-.doc { background: var(--surface); max-width: 80rem; margin: 0 auto; padding: 3rem 4rem; border-radius: 0.375rem; box-shadow: var(--shadow); }
+.doc { background: var(--surface); max-width: none; margin: 0; padding: 3rem 4rem; border-radius: 0.375rem; box-shadow: var(--shadow); }
 .doc.ro { margin: 0; }
 .locked { color: var(--locked); font-weight: 700; cursor: default; user-select: none; }
 .doc-head { border-bottom: 2px solid var(--brand); padding-bottom: 1rem; margin-bottom: 1.5rem; }
