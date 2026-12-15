@@ -142,6 +142,9 @@ const NAV = [
 ];
 const ROUTE_PARENT = { editor: 'build', item: 'content', readyfile: 'ready', tip: 'tips', extra: 'extras' };
 
+function avatarHtml(u, cls = '') {
+  return u.avatar ? `<span class="avatar ${cls}"><img src="${u.avatar}" alt=""></span>` : `<span class="avatar ${cls}">${esc((u.name || '?')[0])}</span>`;
+}
 function renderShell(route) {
   const active = ROUTE_PARENT[route] || route;
   const u = state.user;
@@ -153,7 +156,7 @@ function renderShell(route) {
       </nav>
       <div class="topbar-spacer"></div>
       ${u
-        ? `<a class="user-chip ${active === 'personal' ? 'active' : ''}" href="#personal" title="אזור אישי"><span class="avatar">${esc((u.name || '?')[0])}</span><span class="lb-text">האזור האישי שלי</span></a>`
+        ? `<a class="user-chip ${active === 'personal' ? 'active' : ''}" href="#personal" title="אזור אישי">${avatarHtml(u)}<span class="lb-text">האזור האישי שלי</span></a>`
         : `<button class="login-btn" data-action="login" aria-label="כניסה לאזור האישי"><img src="img/icon-user.svg" alt="" width="21" height="24"><span class="lb-text">כניסה לאזור האישי</span></button>`}
       <button class="menu-btn" data-action="toggle-menu" aria-label="תפריט" aria-expanded="false" aria-controls="mainnav"><span></span><span></span><span></span></button>
     </header>
@@ -772,6 +775,14 @@ Views.personal = (_, q) => {
     ${state.uploads.length ? `<div class="cards">${state.uploads.map(contentCard).join('')}</div>` : '<p class="empty">עוד לא העלית תוכן.</p>'}`;
   if (tab === 'settings') body = `
     <form class="panel" data-form="settings">
+      <div class="avatar-edit">
+        ${avatarHtml(state.user, 'big')}
+        <div class="avatar-actions">
+          <strong>תמונה אישית</strong>
+          <div class="card-actions"><label class="btn small ghost file-btn">${state.user.avatar ? 'החלפת תמונה' : 'הוספת תמונה'}<input type="file" accept="image/*" data-avatar hidden></label>
+          ${state.user.avatar ? '<button type="button" class="btn small ghost" data-action="avatar-remove">הסרת תמונה</button>' : ''}</div>
+        </div>
+      </div>
       <label>שם תצוגה<input name="name" value="${esc(state.user.name)}" required></label>
       <label>בית ספר ברירת מחדל לתיקים חדשים<input name="school" value="${esc(state.settings.defaultSchool)}"></label>
       <button class="btn primary">שמירה</button>
@@ -1115,6 +1126,25 @@ document.addEventListener('submit', (ev) => {
     state.user.name = fd.get('name').trim(); state.settings.defaultSchool = fd.get('school').trim();
     save(); render(); toast('ההגדרות נשמרו');
   }
+});
+
+document.addEventListener('change', (ev) => {
+  const inp = ev.target.closest?.('input[data-avatar]');
+  if (!inp || !inp.files[0] || !state.user) return;
+  const img = new Image(), url = URL.createObjectURL(inp.files[0]);
+  img.onload = () => {
+    const n = 160, c = document.createElement('canvas'); c.width = c.height = n;
+    const m = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, n, n);
+    URL.revokeObjectURL(url);
+    state.user.avatar = c.toDataURL('image/jpeg', 0.85);
+    save(); render(); toast('התמונה עודכנה');
+  };
+  img.onerror = () => toast('לא ניתן לקרוא את הקובץ');
+  img.src = url;
+});
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest?.('[data-action="avatar-remove"]')) { delete state.user.avatar; save(); render(); toast('התמונה הוסרה'); }
 });
 
 /* הדבקה בשדות עריכה: טקסט נקי בלבד (לדפדפנים בלי plaintext-only) */
