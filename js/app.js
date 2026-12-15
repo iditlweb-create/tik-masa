@@ -237,7 +237,7 @@ function fileCard(f, personal = false) {
 Views.build = () => {
   const u = state.user;
   $('#main').innerHTML = `
-    <div class="page">
+    <div class="page fill">
       <h1 class="page-title">בניית תיק חדש</h1>
       <form class="panel new-file" data-form="new-file">
         <p class="muted">התיק נפתח עם השלד הקבוע של 6 ימי המסע. את החלקים המסומנים אפשר לערוך ולהוסיף אליהם תוכן.</p>
