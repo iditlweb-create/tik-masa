@@ -434,3 +434,39 @@ label.cb { display: inline-flex !important; align-items: center; gap: 0.375rem; 
 @media (prefers-reduced-motion: reduce) {
   .pin, .hbtn { transition: none; }
 }
+
+/* ---------- תגיות וקוביות עם אייקונים וצבעים ---------- */
+.tag { display: inline-flex; align-items: center; gap: .35em; font-size: .8125rem; font-weight: 500; padding: .2rem .7rem .2rem .6rem; }
+.tag .ti { font-size: 1.05em; line-height: 1; }
+a.tag { transition: transform .12s, box-shadow .12s; }
+a.tag:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.tag.day { background: #fde3c4; color: #8a4208; }
+.tag.kind { background: #dfe8c8; color: #3f5016; }
+.tag.gtype { background: #f9d9d2; color: #9a3320; }
+.detail-tags .tag { font-size: 1rem; padding: .4rem 1rem .4rem .85rem; }
+.detail-tags .tag .ti { font-size: 1.25em; }
+.card { position: relative; border-top: 5px solid var(--orange); transition: transform .15s, box-shadow .15s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+.card.type-game { border-top-color: #d9482f; }
+.card.type-circle { border-top-color: #4d8a3f; }
+.card.type-question { border-top-color: #2f7ab5; }
+.card.type-method { border-top-color: #7a4fb0; }
+.card.type-guidance { border-top-color: #b08a1f; }
+.card.type-text { border-top-color: #6b6258; }
+.card.type-song { border-top-color: #c4417a; }
+.card-top { display: flex; align-items: center; gap: .6rem; }
+.card-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; font-size: 1.6rem; border-radius: .9rem; background: var(--brand-soft); }
+.card.type-game .card-icon { background: #fbdcd5; }
+.card.type-circle .card-icon { background: #e0efd9; }
+.card.type-question .card-icon { background: #d9e9f5; }
+.card.type-method .card-icon { background: #e8dcf4; }
+.card.type-guidance .card-icon { background: #f6ecc9; }
+.card.type-song .card-icon { background: #f8d9e7; }
+.card-title { font-size: 1.25rem; line-height: 1.25; }
+.card-title::after { content: ''; position: absolute; inset: 0; }
+.card-actions { position: relative; z-index: 1; }
+.embed { margin-bottom: 1.5rem; }
+.embed-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+.embed-head h2 { margin: 0; font-size: 1.4rem; }
+.embed-frame { width: 100%; height: min(80vh, 900px); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.embed-note { font-size: .8125rem; color: var(--muted); margin: .5rem 0 0; }

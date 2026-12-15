@@ -461,11 +461,19 @@ function filterLibrary({ type, q, day, kind, gtype }) {
     (!gtype || (i.gameTypes || []).includes(gtype)) &&
     (!qq || (i.title + ' ' + (i.sections || []).map(s => s.t).join(' ')).includes(qq)));
 }
+const DAY_ICON = { self: '🧍', group: '👥', community: '🏘️', people: '🇮🇱', state: '🏛️', judaism: '✡️' };
+const KIND_ICON = { netzkapa: '🚩', opening: '🌅', content: '💬', prep: '🎒', processing: '🔄', central: '🎯', station: '📍', summary: '📝', route: '🥾' };
+const GTYPE_ICON = { 'הוצאת אנרגיה': '⚡', 'קבוצתי': '🤝', 'תחרות': '🏆', 'היכרות': '👋', 'גיבוש': '🧩' };
+const TYPE_ICON = { circle: '⭕', game: '🎲', question: '❓', method: '🧭', guidance: '📋', text: '📖', song: '🎵' };
+const tagPill = (cls, icon, label, href) => {
+  const inner = `<span class="ti" aria-hidden="true">${icon}</span>${esc(label)}`;
+  return href ? `<a class="tag ${cls}" href="${href}">${inner}</a>` : `<span class="tag ${cls}">${inner}</span>`;
+};
 function tagsHtml(i) {
   return `<div class="tags">
-    ${i.days.map(d => `<span class="tag day">${esc(dayName(d))}</span>`).join('')}
-    ${i.circleKinds.map(k => `<span class="tag kind">${esc(CIRCLE_KINDS[k])}</span>`).join('')}
-    ${(i.gameTypes || []).map(g => `<span class="tag gtype">${esc(g)}</span>`).join('')}
+    ${i.days.map(d => tagPill('day', DAY_ICON[d] || '📅', dayName(d))).join('')}
+    ${i.circleKinds.map(k => tagPill('kind', KIND_ICON[k] || '⭕', CIRCLE_KINDS[k])).join('')}
+    ${(i.gameTypes || []).map(g => tagPill('gtype', GTYPE_ICON[g] || '🎲', g)).join('')}
   </div>`;
 }
 function renderLibPanel(file) {
@@ -543,19 +551,20 @@ Views.content = (_, q) => {
 function qs(o) { const p = new URLSearchParams(Object.entries(o).filter(([, v]) => v)); const s = p.toString(); return s ? '?' + s : ''; }
 function contentCard(i) {
   const fav = state.favorites.includes(i.id);
-  return `<div class="card">
-    <span class="badge">${esc(CONTENT_TYPES[i.type].single)}</span>
+  return `<div class="card type-${i.type}">
+    <div class="card-top"><span class="card-icon" aria-hidden="true">${TYPE_ICON[i.type] || '📄'}</span><span class="badge">${esc(CONTENT_TYPES[i.type].single)}</span></div>
     <a class="card-title" href="#item/${i.id}">${esc(i.title)}</a>
     <div class="meta">${i.source ? `${esc(i.source.folder)} · ${esc(i.source.fileKind)}` : `הועלה ע״י ${esc(i.uploader)}`}</div>
     ${tagsHtml(i)}
     <div class="card-actions">
-      ${i.source ? `<a class="btn small ghost" href="${esc(i.source.url)}" target="_blank" rel="noopener">פתיחה בדרייב ↗</a>` : ''}
+      ${i.source ? `<a class="btn small ghost" href="#item/${i.id}">צפייה במשחק</a>` : ''}
       <button class="btn small primary" data-action="import" data-id="${i.id}">יבא לתיק שלי</button>
       <button class="btn small ghost" data-action="fav" data-id="${i.id}">${fav ? '★ במועדפים' : '☆ הוסף למועדפים'}</button>
     </div>
   </div>`;
 }
 
+const previewUrl = u => u.replace(/\/edit$|\/view$/, '/preview');
 Views.item = (id) => {
   const i = getItem(id);
   if (!i) { $('#main').innerHTML = '<div class="page"><p class="empty">הפריט לא נמצא.</p></div>'; return; }
@@ -567,11 +576,16 @@ Views.item = (id) => {
       <h1 class="page-title">${esc(i.title)}</h1>
       <div class="meta">הועלה ע״י ${esc(i.uploader)}</div>
       <div class="detail-tags">
-        <div><span class="tlabel">ימים:</span>${i.days.map(d => `<a class="tag day" href="#content?day=${d}">${esc(dayName(d))}</a>`).join('')}</div>
-        <div><span class="tlabel">מעגלים:</span>${i.circleKinds.map(k => `<a class="tag kind" href="#content?kind=${k}">${esc(CIRCLE_KINDS[k])}</a>`).join('')}</div>
-        ${(i.gameTypes || []).length ? `<div><span class="tlabel">סוג משחק:</span>${i.gameTypes.map(g => `<a class="tag gtype" href="#content?type=game&gtype=${encodeURIComponent(g)}">${esc(g)}</a>`).join('')}</div>` : ''}
+        <div><span class="tlabel">ימים:</span>${i.days.map(d => tagPill('day', DAY_ICON[d] || '📅', dayName(d), `#content?day=${d}`)).join('')}</div>
+        <div><span class="tlabel">מעגלים:</span>${i.circleKinds.map(k => tagPill('kind', KIND_ICON[k] || '⭕', CIRCLE_KINDS[k], `#content?kind=${k}`)).join('')}</div>
+        ${(i.gameTypes || []).length ? `<div><span class="tlabel">סוג משחק:</span>${i.gameTypes.map(g => tagPill('gtype', GTYPE_ICON[g] || '🎲', g, `#content?type=game&gtype=${encodeURIComponent(g)}`)).join('')}</div>` : ''}
       </div>
-      <div class="detail-body">${itemBodyHtml(i) || '<p class="muted">אין פירוט נוסף.</p>'}</div>
+      ${i.source ? `<section class="embed">
+        <div class="embed-head"><h2>${TYPE_ICON[i.type] || '📄'} תוכן ה${esc(CONTENT_TYPES[i.type].single)}</h2>
+          <a class="btn small ghost" href="${esc(i.source.url)}" target="_blank" rel="noopener">פתיחה בדרייב ↗</a></div>
+        <iframe class="embed-frame" src="${esc(previewUrl(i.source.url))}" title="${esc(i.title)}" loading="lazy" allow="autoplay"></iframe>
+        <p class="embed-note">אם התוכן לא נטען, צריך להיות מחובר לחשבון גוגל עם גישה לתיקייה, או לפתוח בדרייב.</p>
+      </section>` : `<div class="detail-body">${itemBodyHtml(i) || '<p class="muted">אין פירוט נוסף.</p>'}</div>`}
       <div class="card-actions">
         <button class="btn primary" data-action="import" data-id="${i.id}">יבא לתיק שלי</button>
         <button class="btn ghost" data-action="fav" data-id="${i.id}">${fav ? '★ במועדפים' : '☆ הוסף למועדפים'}</button>
