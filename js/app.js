@@ -764,7 +764,7 @@ Views.personal = (_, q) => {
   const tab = q.tab || 'files';
   const favs = state.favorites.map(getItem).filter(Boolean);
   const files = [...state.files].sort((a, b) => b.updatedAt - a.updatedAt);
-  const tabs = [['files', `התיקים שלי (${files.length})`], ['favs', `שמורים (${favs.length})`], ['uploads', `תוכן שהעליתי (${state.uploads.length})`], ['settings', 'הגדרות']];
+  const tabs = [['files', `התיקים שלי (${files.length})`], ['favs', `שמורים (${favs.length})`], ['uploads', `תוכן שהעליתי (${state.uploads.length})`], ['import', 'העלאת תיק PDF'], ['settings', 'הגדרות']];
   let body = '';
   if (tab === 'files') body = `
     <div class="tab-head"><p class="muted">תיק שתפרסם יופיע לכל המדריכים בעמוד תיקי מסע מוכנים.</p><a class="btn small primary" href="#build">+ תיק חדש</a></div>
@@ -773,6 +773,7 @@ Views.personal = (_, q) => {
   if (tab === 'uploads') body = `
     <div class="tab-head"><span></span><a class="btn small primary" href="#upload">+ הוספת תוכן</a></div>
     ${state.uploads.length ? `<div class="cards">${state.uploads.map(contentCard).join('')}</div>` : '<p class="empty">עוד לא העלית תוכן.</p>'}`;
+  if (tab === 'import') body = renderPdfImport();
   if (tab === 'settings') body = `
     <form class="panel" data-form="settings">
       <div class="avatar-edit">
